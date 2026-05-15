@@ -162,6 +162,9 @@ def gen_ops_stub(jittor_path):
         # It will confuse the IDE. So we ignore this function in pyi.
         if func_name == "bool":
             continue
+        # Preserve the Python wrapper signature from __init__.py.
+        if func_name == "transpose":
+            continue
 
         docstrings = []
         declarations = []
@@ -210,6 +213,10 @@ def gen_ops_stub(jittor_path):
         docstring = func.__doc__[:func.__doc__.find("Declaration:")]
         docstring = docstring.replace("'''", '"""').strip()
         declarations = re.findall(r"Declaration:\n(.+)\n", func.__doc__)
+
+        if func_name == "transpose":
+            var_hint += generate_var_hint("", "Var", ["*dim"], docstring)
+            continue
 
         for decl in declarations:
             decl = decl.replace("inline ", "")
