@@ -2283,7 +2283,7 @@ class Upsample(Module):
                     int(x.shape[2]*self.scale_factor[0]), 
                     int(x.shape[3]*self.scale_factor[1])),
                 mode=self.mode,
-                align_corners=self.align_cornerss)
+                align_corners=self.align_corners)
 
 class UpsamplingBilinear2d(Upsample):
     def __init__(self, scale_factor=None):

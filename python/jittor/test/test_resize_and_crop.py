@@ -120,6 +120,15 @@ class TestResizeAndCrop(unittest.TestCase):
         # check_equal(arr, jnn.Upsample(scale_factor=0.2), tnn.Upsample(scale_factor=0.2))
 
     @unittest.skipIf(torch is None, "no torch found")
+    def test_upsampling_bilinear_2d_tuple_scale_factor(self):
+        arr = np.random.randn(2,3,16,16)
+        check_equal(
+            arr,
+            jnn.UpsamplingBilinear2d(scale_factor=(2, 2)),
+            tnn.UpsamplingBilinear2d(scale_factor=(2, 2))
+        )
+
+    @unittest.skipIf(torch is None, "no torch found")
     def test_pixelshuffle(self):
         arr = np.random.randn(2,4,224,224)
         check_equal(arr, jnn.PixelShuffle(upscale_factor=2), tnn.PixelShuffle(upscale_factor=2))
