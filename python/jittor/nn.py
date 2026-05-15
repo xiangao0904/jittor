@@ -3507,7 +3507,13 @@ class KLDivLoss(Module):
 
     def execute(self, input: jt.Var, target: jt.Var) -> jt.Var:
         if not self.log_target:
-            loss_pointwise = target * (target.log() - input)
+            target_mask = target > 0
+            safe_target = jt.where(target_mask, target, jt.ones_like(target))
+            loss_pointwise = jt.where(
+                target_mask,
+                target * (safe_target.log() - input),
+                jt.zeros_like(target)
+            )
         else:
             loss_pointwise = target.exp() * (target - input)
 

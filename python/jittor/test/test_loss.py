@@ -169,6 +169,23 @@ class TestLoss(unittest.TestCase):
         jt_y=jt_loss(jt.array(output), jt.array(target))
         tc_y=tc_loss(torch.from_numpy(output), torch.from_numpy(target))
         assert np.allclose(jt_y.numpy(), tc_y.numpy())
+
+    def test_kl_div_loss_zero_target(self):
+        teacher = np.array([[0.0, 1.0, 0.0]], dtype=np.float32)
+        student_logits = np.array([[3.0, 4.0, 5.0]], dtype=np.float32)
+
+        jt_input = jnn.log_softmax(jt.array(student_logits), dim=1)
+        tc_input = torch.nn.functional.log_softmax(torch.from_numpy(student_logits), dim=1)
+
+        for reduction in ["batchmean", "mean"]:
+            jt_loss = jnn.KLDivLoss(reduction=reduction)
+            tc_loss = tnn.KLDivLoss(reduction=reduction)
+
+            jt_y = jt_loss(jt_input, jt.array(teacher))
+            tc_y = tc_loss(tc_input, torch.from_numpy(teacher))
+
+            assert np.isfinite(jt_y.numpy()).all()
+            np.testing.assert_allclose(jt_y.numpy(), tc_y.numpy(), rtol=1e-6, atol=1e-6)
         
 if __name__ == "__main__":
     unittest.main()
